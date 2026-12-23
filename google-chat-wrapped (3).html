@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Chat Wrapped 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --ink: #17102b;
+    --ink-2: #221a3d;
+    --ink-3: #2f2552;
+    --paper: #f3eeff;
+    --muted: #a99fc9;
+    --coral: #ff5a5f;
+    --sun: #ffc933;
+    --mint: #2de2a6;
+    --sky: #4db5ff;
+    --grape: #a78bff;
+    --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+    --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--display); font-weight: 800; margin: 0; letter-spacing: -0.02em; line-height: 1; }
+  button, select, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+
+  /* ---------- hero / upload ---------- */
+  .hero { padding: 64px 0 40px; }
+  .hero h1 {
+    font-size: clamp(3.4rem, 12vw, 9.5rem);
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+  }
+  .hero h1 .l1 { display: block; }
+  .hero h1 .l2 { display: block; color: var(--coral); }
+  .hero h1 .l3 { display: block; color: transparent; -webkit-text-stroke: 3px var(--sun); }
+  .hero p.lede { max-width: 52ch; font-size: 1.15rem; color: var(--muted); margin: 28px 0 0; }
+  .loaded .hero { padding: 28px 0 8px; }
+  .loaded .hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1; }
+  .loaded .hero h1 span { display: inline; }
+  .loaded .hero h1 .l3 { -webkit-text-stroke-width: 1.5px; }
+  .loaded .hero p.lede, .loaded #help { display: none; }
+
+  .drop {
+    display: block;
+    margin-top: 36px;
+    padding: 36px 28px;
+    border: 3px dashed var(--grape);
+    border-radius: 28px;
+    background: var(--ink-2);
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .15s;
+  }
+  .drop:hover, .drop.over { background: var(--ink-3); border-color: var(--mint); }
+  .drop strong { font-family: var(--display); font-size: 1.6rem; display: block; }
+  .drop span { color: var(--muted); }
+  .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .drop:focus-within { outline: 3px solid var(--sun); outline-offset: 3px; }
+  .loaded .drop { padding: 12px 18px; margin-top: 14px; border-width: 2px; border-radius: 16px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .loaded .drop strong { font-size: 1rem; }
+
+  #help { margin-top: 18px; color: var(--muted); max-width: 70ch; }
+  #help summary { cursor: pointer; color: var(--paper); font-weight: 600; }
+  #help ol { margin: 10px 0 0; padding-left: 22px; }
+  #help li { margin: 4px 0; }
+  #help code { background: var(--ink-3); padding: 1px 6px; border-radius: 6px; }
+
+  #status { margin-top: 16px; min-height: 1.5em; color: var(--sun); font-weight: 500; }
+  #status.err { color: var(--coral); }
+
+  /* ---------- results ---------- */
+  #results { display: none; padding-bottom: 80px; }
+  .loaded #results { display: block; }
+  section.block { margin-top: 72px; }
+  section.block > h2 { font-size: clamp(1.9rem, 4.5vw, 3rem); }
+  section.block > p.sub { color: var(--muted); margin: 10px 0 24px; max-width: 62ch; }
+
+  .whoami { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 22px; color: var(--muted); }
+  select, input[type=search] {
+    background: var(--ink-3);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 8px 12px;
+  }
+  select:hover, input[type=search]:hover { border-color: var(--grape); }
+  select option { background: var(--ink-2); }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 32px; }
+  .tile { border-radius: 26px; padding: 22px 22px 20px; color: var(--ink); min-height: 170px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile .big { font-family: var(--display); font-weight: 800; font-size: clamp(2.3rem, 5vw, 3.4rem); letter-spacing: -0.04em; line-height: 0.95; overflow-wrap: anywhere; }
+  .tile .big.mid { font-size: clamp(1.6rem, 3.2vw, 2.1rem); }
+  .tile .cap { font-weight: 600; opacity: .8; margin-top: 12px; }
+  .t-coral { background: var(--coral); }
+  .t-sun { background: var(--sun); }
+  .t-mint { background: var(--mint); }
+  .t-sky { background: var(--sky); }
+  .t-grape { background: var(--grape); }
+
+  .panel { background: var(--ink-2); border-radius: 26px; padding: 22px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 14px; color: var(--muted); }
+  .controls label { display: inline-flex; align-items: center; gap: 8px; }
+  .seg { display: inline-flex; background: var(--ink-3); border-radius: 12px; padding: 3px; }
+  .seg button { background: none; border: 0; padding: 6px 14px; border-radius: 9px; cursor: pointer; color: var(--muted); }
+  .seg button[aria-pressed=true] { background: var(--paper); color: var(--ink); font-weight: 600; }
+  [hidden] { display: none !important; }
+  .seg.wrap { flex-wrap: wrap; }
+  .scrollx { overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; }
+  .lgd { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .lgd button { display: inline-flex; align-items: center; gap: 8px; background: var(--ink-3); border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; max-width: 100%; }
+  .lgd button i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .lgd button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lgd button[aria-pressed=false] { opacity: .4; text-decoration: line-through; }
+  .vbars-scroll { overflow-x: auto; padding-bottom: 6px; }
+  .vbars { display: flex; align-items: flex-end; justify-content: space-evenly; gap: 10px; width: 100%; min-width: max-content; height: 400px; padding-top: 6px; }
+  .vcol { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; flex: 1 0 52px; max-width: 96px; height: 100%; }
+  .vcnt { font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+  .vbar { width: 100%; border-radius: 10px 10px 4px 4px; }
+  .ve { font-size: 1.75rem; line-height: 1; margin-top: 10px; font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
+  .pies { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .pie-card { background: var(--ink-3); border-radius: 20px; padding: 16px; }
+  .pie-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .pie-head .e { font-size: 2rem; line-height: 1; font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
+  .pie-head .tot { color: var(--muted); }
+  .pie-wrap { position: relative; height: 180px; }
+  .pie-leg { list-style: none; margin: 12px 0 0; padding: 0; font-size: .92rem; }
+  .pie-leg li { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+  .pie-leg i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .pie-leg .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pie-leg .ct { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chartbox { position: relative; height: 440px; }
+  .hint { color: var(--muted); font-size: .9rem; margin: 10px 2px 0; }
+
+  /* emoji section */
+  .emoji-layout { display: grid; grid-template-columns: 320px 1fr; gap: 14px; align-items: start; }
+  .convlist { max-height: 560px; display: flex; flex-direction: column; }
+  .convlist .row-tools { display: flex; gap: 8px; margin: 10px 0; }
+  .convlist .row-tools button, .chip-tools button {
+    background: var(--ink-3); border: 0; border-radius: 10px; padding: 6px 12px; cursor: pointer;
+  }
+  .convlist .row-tools button:hover, .chip-tools button:hover { background: var(--grape); color: var(--ink); }
+  .convlist input[type=search] { width: 100%; }
+  .convlist ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+  .convlist li label { display: flex; gap: 10px; align-items: center; padding: 7px 6px; border-radius: 10px; cursor: pointer; }
+  .convlist li label:hover { background: var(--ink-3); }
+  .convlist input[type=checkbox] { accent-color: var(--mint); width: 17px; height: 17px; flex: none; }
+  .convlist .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .convlist .ct { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .9rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+  .chip {
+    background: var(--ink-3); border: 2px solid transparent; border-radius: 999px;
+    padding: 4px 12px 4px 10px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center;
+  }
+  .chip .e { font-size: 1.25rem; line-height: 1.2; font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
+  .chip .n { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed=true] { border-color: var(--c, var(--mint)); background: var(--ink); }
+  .chip[aria-pressed=true] .n { color: var(--paper); }
+  .empty { color: var(--muted); padding: 40px 10px; text-align: center; }
+
+  /* rankings */
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .rank-list { list-style: none; margin: 0; padding: 0; counter-reset: r; }
+  .rank-list li { display: grid; grid-template-columns: 2.2rem 1fr; gap: 6px; align-items: start; padding: 8px 0; }
+  .rank-list .pos { font-family: var(--display); font-weight: 800; font-size: 1.3rem; color: var(--muted); text-align: right; padding-right: 6px; line-height: 1.3; }
+  .rank-list li:nth-child(1) .pos { color: var(--sun); }
+  .rank-list li:nth-child(2) .pos { color: var(--grape); }
+  .rank-list li:nth-child(3) .pos { color: var(--coral); }
+  .rank-list .top { display: flex; justify-content: space-between; gap: 12px; }
+  .rank-list .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .rank-list .num { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .rank-list .bar { height: 10px; border-radius: 6px; background: var(--ink-3); margin-top: 5px; overflow: hidden; }
+  .rank-list .bar i { display: block; height: 100%; border-radius: 6px; background: var(--bar, var(--mint)); }
+
+  footer { color: var(--muted); font-size: .9rem; padding: 0 0 50px; max-width: 70ch; }
+
+  @media (max-width: 860px) {
+    .emoji-layout, .twocol { grid-template-columns: 1fr; }
+    .convlist { max-height: 340px; }
+    .chartbox { height: 360px; }
+    .hero { padding-top: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="hero wrap" id="top">
+  <h1><span class="l1">Google Chat</span> <span class="l2">Wrapped</span> <span class="l3">2026</span></h1>
+  <p class="lede">Drop in your Google Takeout export and see which conversations ate your year, and which emojis carried them.</p>
+
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept=".zip,application/zip" multiple>
+    <strong id="dropTitle">Choose your Takeout .zip</strong>
+    <span id="dropSub">or drag it onto this box. Everything stays in your browser, nothing is uploaded. Huge exports are fine.</span>
+  </label>
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="help">
+    <summary>How do I get the file?</summary>
+    <ol>
+      <li>Open <code>takeout.google.com</code> and choose “Deselect all”.</li>
+      <li>Tick only <strong>Google Chat</strong> and create the export.</li>
+      <li>Download the .zip when it arrives by email. If Google split it into several zips, you can select them all at once.</li>
+    </ol>
+  </details>
+</header>
+
+<main class="wrap" id="results">
+  <div class="whoami">
+    <label for="meSel">Messages sent by you are those from</label>
+    <select id="meSel"></select>
+    <span id="rangeNote"></span>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="block">
+    <h2>Where the year went</h2>
+    <p class="sub">Messages per day in each conversation. Click a name in the legend to hide or show its line.</p>
+    <div class="panel">
+      <div class="controls" data-chart="allChart"></div>
+      <div class="chartbox"><canvas id="allChart"></canvas></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Emoji weather</h2>
+    <p class="sub">Pick any mix of conversations. Their emojis are pooled, so 2 🔥 on one chat and 3 🔥 on another make 5 for that day. Switch to “Who sent it” for a pie per emoji showing which people sent it.</p>
+    <div class="emoji-layout">
+      <div class="panel convlist">
+        <h3 style="font-size:1.2rem">Conversations</h3>
+        <div class="row-tools">
+          <button type="button" id="selAll">All</button>
+          <button type="button" id="selNone">None</button>
+        </div>
+        <input type="search" id="convSearch" placeholder="Search conversations" aria-label="Search conversations">
+        <ul id="convUl"></ul>
+      </div>
+      <div class="panel">
+        <div class="controls">
+          <span>Count emojis from</span>
+          <div class="seg" id="emojiWho">
+            <button type="button" data-v="all" aria-pressed="true">Everyone</button>
+            <button type="button" data-v="mine" aria-pressed="false">Just me</button>
+          </div>
+          <div class="seg" id="emojiView" role="group" aria-label="View">
+            <button type="button" data-v="line" aria-pressed="true">Over time</button>
+            <button type="button" data-v="pie" aria-pressed="false">Who sent it</button>
+          </div>
+          <div class="seg" id="emojiSmooth">
+            <button type="button" data-v="0" aria-pressed="true">Daily</button>
+            <button type="button" data-v="1" aria-pressed="false">7-day average</button>
+          </div>
+          <div class="seg" id="emojiStack" role="group" aria-label="Line style">
+            <button type="button" data-v="0" aria-pressed="true">Lines</button>
+            <button type="button" data-v="1" aria-pressed="false">Stacked</button>
+          </div>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="chartbox"><canvas id="emojiChart"></canvas></div>
+        <div class="pies" id="pieGrid" hidden></div>
+        <div class="empty" id="emojiEmpty" hidden>No emojis found in the selected conversations.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Your busiest conversations</h2>
+    <p class="sub">The top 20 by total messages, then the top 20 counting only what you wrote.</p>
+    <div class="twocol">
+      <div class="panel"><h3 style="font-size:1.3rem;margin-bottom:8px">Everyone’s messages</h3><ol class="rank-list" id="topAll"></ol></div>
+      <div class="panel"><h3 style="font-size:1.3rem;margin-bottom:8px">Only your messages</h3><ol class="rank-list" id="topMine"></ol></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Just you</h2>
+    <p class="sub">The same daily picture, counting only messages you sent.</p>
+    <div class="panel">
+      <div class="controls" data-chart="mineChart"></div>
+      <div class="chartbox"><canvas id="mineChart"></canvas></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Your emoji year</h2>
+    <p class="sub" id="myEmojiSub">Every emoji you sent, across all conversations. The thick line is your total; the others are your five favorites.</p>
+    <div class="panel">
+      <div class="controls">
+        <div class="seg" id="myEmojiSmooth">
+          <button type="button" data-v="0" aria-pressed="true">Daily</button>
+          <button type="button" data-v="1" aria-pressed="false">7-day average</button>
+        </div>
+      </div>
+      <div class="chartbox"><canvas id="myEmojiChart"></canvas></div>
+      <div class="empty" id="myEmojiEmpty" hidden>You didn’t send any emojis in this period.</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Your emoji leaderboard</h2>
+    <p class="sub">The emojis you sent most, across every conversation. Pick a month or look at the whole year.</p>
+    <div class="panel">
+      <div class="controls">
+        <div class="seg wrap" id="barMonths" role="group" aria-label="Month"></div>
+        <label>Show top
+          <select id="barN" aria-label="Number of emojis">
+            <option value="10">10</option><option value="15" selected>15</option><option value="20">20</option><option value="30">30</option>
+          </select>
+          emojis
+        </label>
+      </div>
+      <div class="vbars-scroll" id="vbarsWrap"><div class="vbars" id="vbars"></div></div>
+      <div class="empty" id="barEmpty" hidden>You didn’t send any emojis in this period.</div>
+      <p class="hint" id="barSummary"></p>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Reply speed</h2>
+    <p class="sub">The median time it took to get a reply for each conversation, grouped by week by default (daily is very noisy). A reply is any message sent by a different person than the message before it. The vertical axis is logarithmic, so seconds, hours, days and weeks all stay readable.</p>
+    <div class="panel">
+      <div class="controls">
+        <label>Show top
+          <select id="respN" aria-label="Number of conversations">
+            <option value="5" selected>5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option>
+          </select>
+          conversations
+        </label>
+        <div class="seg" id="respGran" role="group" aria-label="Time grouping">
+          <button type="button" data-v="day" aria-pressed="false">Daily</button>
+          <button type="button" data-v="week" aria-pressed="true">Weekly</button>
+          <button type="button" data-v="month" aria-pressed="false">Monthly</button>
+        </div>
+        <div class="seg" id="respWho" role="group" aria-label="Whose replies">
+          <button type="button" data-v="all" aria-pressed="true">Everyone’s replies</button>
+          <button type="button" data-v="mine" aria-pressed="false">Your replies</button>
+          <button type="button" data-v="theirs" aria-pressed="false">Replies to you</button>
+        </div>
+      </div>
+      <div class="scrollx" id="respScroll"><div class="chartbox" id="respBox"><canvas id="respChart"></canvas></div></div>
+      <div class="lgd" id="respLegend"></div>
+      <div class="empty" id="respEmpty" hidden>No replies found for this view.</div>
+      <p class="hint">Conversations are ranked by how many replies they have. Periods with no replies are skipped and the line joins the dots on either side. In Daily view the chart is wider than the page, so scroll sideways to move through the year. This one can’t be stacked, because medians don’t add up. Replies after a long silence (say, a chat restarting after two weeks) count too, which is what the weeks-high points are.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap" id="foot" hidden>
+  Dates come from the timestamps in your export and are grouped by day in your browser’s time zone. Emojis are counted from message text; custom Chat emojis and reactions are not included.
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ------------------------------------------------------------------ *
+   *  Settings
+   * ------------------------------------------------------------------ */
+  const YEAR = 2026;
+  const PALETTE = ['#4db5ff','#ff5a5f','#ffc933','#2de2a6','#a78bff','#ff8fc7','#2fd4e8','#ff9a4d','#9be564','#d1b8ff',
+                   '#f6e05e','#5eead4','#f472b6','#7aa7ff','#fb7185','#c3f04a','#e879f9','#38bdf8','#fdba74','#cbd5e1'];
+  const START = Date.UTC(YEAR, 0, 1);
+  const DAY = 864e5;
+
+  const now = new Date();
+  const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const endUTC = Math.min(todayUTC, Date.UTC(YEAR, 11, 31));
+  const N = Math.max(1, Math.floor((endUTC - START) / DAY) + 1);
+  const LABELS = Array.from({ length: N }, (_, i) => new Date(START + i * DAY).toISOString().slice(0, 10));
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const fmt = n => n.toLocaleString('en-US');
+  const fmtDay = (iso, long) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US',
+    long ? { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const tick = () => new Promise(r => setTimeout(r, 0));
+
+  /* ------------------------------------------------------------------ *
+   *  Parsing helpers
+   * ------------------------------------------------------------------ */
+  const MONTHS = { january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11 };
+
+  function parseTs(s) {
+    if (typeof s !== 'string' || !s) return null;
+    const t = s.replace(/[\u202f\u00a0]/g, ' ');
+    const m = t.match(/([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})(?:\s+at)?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?/);
+    if (m) {
+      const mo = MONTHS[m[1].toLowerCase()];
+      if (mo !== undefined) {
+        let h = +m[4];
+        const ap = m[7] && m[7].toLowerCase();
+        if (ap === 'pm' && h < 12) h += 12;
+        if (ap === 'am' && h === 12) h = 0;
+        return Date.UTC(+m[3], mo, +m[2], h, +m[5], +(m[6] || 0));
+      }
+    }
+    const p = Date.parse(s);
+    return isNaN(p) ? null : p;
+  }
+
+  function dayIndex(ms) {
+    const d = new Date(ms);
+    return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - START) / DAY);
+  }
+
+  const EMOJI_RE = /\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})*)*/gu;
+  const emojiDisplay = new Map();   // normalised key -> best display form
+
+  function extractEmojis(text) {
+    if (!text) return null;
+    const found = text.match(EMOJI_RE);
+    if (!found) return null;
+    const out = [];
+    for (const raw of found) {
+      if (raw === '\u00a9' || raw === '\u00ae' || raw === '\u2122') continue;
+      const key = raw.replace(/\uFE0F/g, '');
+      if (!emojiDisplay.has(key) || (raw.includes('\uFE0F') && !emojiDisplay.get(key).includes('\uFE0F'))) emojiDisplay.set(key, raw);
+      out.push(key);
+    }
+    return out.length ? out : null;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  State
+   * ------------------------------------------------------------------ */
+  let raw = new Map();          // folder -> { folder, info, recs: [[day, senderId, emojis|null]], senders: Map }
+  let senderNames = new Map();  // id -> display name
+  let senderCounts = new Map(); // id -> messages (this year)
+  let userInfoId = null;
+  let me = null;
+  let convos = [];
+  const charts = {};
+  const ui = {
+    all:  { n: 10, smooth: 0, stack: 0 },
+    mine: { n: 10, smooth: 0, stack: 0 },
+    resp: { n: 5, who: 'all', gran: 'week' },
+    emojiStack: 0,
+    emojiView: 'line',
+    bar: { n: 15, month: 'all' },
+    sentCache: null,
+    emojiWho: 'all',
+    emojiSmooth: 0,
+    myEmojiSmooth: 0,
+    selConvos: new Set(),
+    picked: new Set(),
+    emojiTotals: []
+  };
+
+  /* ------------------------------------------------------------------ *
+   *  Streaming zip reader: reads only the index and the few JSON files
+   *  we need, so multi-gigabyte exports never have to fit in memory.
+   * ------------------------------------------------------------------ */
+  async function openZip(file) {
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error('This browser cannot unzip files. Please use a recent Chrome, Edge, Firefox or Safari.');
+    }
+    const size = file.size;
+    const tailStart = Math.max(0, size - 66000);
+    const tail = new DataView(await file.slice(tailStart).arrayBuffer());
+
+    let e = -1;
+    for (let i = tail.byteLength - 22; i >= 0; i--) {
+      if (tail.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    }
+    if (e < 0) throw new Error('This does not look like a zip file.');
+
+    let total = tail.getUint16(e + 10, true);
+    let cdSize = tail.getUint32(e + 12, true);
+    let cdOffset = tail.getUint32(e + 16, true);
+
+    if (total === 0xFFFF || cdSize === 0xFFFFFFFF || cdOffset === 0xFFFFFFFF) {
+      if (e < 20 || tail.getUint32(e - 20, true) !== 0x07064b50) throw new Error('Zip64 index not found.');
+      const recOff = Number(tail.getBigUint64(e - 20 + 8, true));
+      const rec = new DataView(await file.slice(recOff, recOff + 56).arrayBuffer());
+      if (rec.getUint32(0, true) !== 0x06064b50) throw new Error('Zip64 index is damaged.');
+      total = Number(rec.getBigUint64(32, true));
+      cdSize = Number(rec.getBigUint64(40, true));
+      cdOffset = Number(rec.getBigUint64(48, true));
+    }
+
+    const cd = await file.slice(cdOffset, cdOffset + cdSize).arrayBuffer();
+    const dv = new DataView(cd);
+    const bytes = new Uint8Array(cd);
+    const dec = new TextDecoder('utf-8');
+    const WANTED = /(^|\/)(messages|group_info|user_info)\.json$/i;
+    const entries = [];
+    const byName = new Map();
+
+    let pos = 0;
+    while (pos + 46 <= cd.byteLength && dv.getUint32(pos, true) === 0x02014b50) {
+      const flags = dv.getUint16(pos + 8, true);
+      const method = dv.getUint16(pos + 10, true);
+      let comp = dv.getUint32(pos + 20, true);
+      let uncomp = dv.getUint32(pos + 24, true);
+      const nameLen = dv.getUint16(pos + 28, true);
+      const extraLen = dv.getUint16(pos + 30, true);
+      const commentLen = dv.getUint16(pos + 32, true);
+      let off = dv.getUint32(pos + 42, true);
+      const next = pos + 46 + nameLen + extraLen + commentLen;
+      const name = dec.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+
+      if (WANTED.test(name) && !(flags & 1)) {
+        // zip64 extended fields, only present for values stored as 0xFFFFFFFF
+        let x = pos + 46 + nameLen;
+        const xEnd = x + extraLen;
+        while (x + 4 <= xEnd) {
+          const id = dv.getUint16(x, true), len = dv.getUint16(x + 2, true);
+          if (id === 1) {
+            let q = x + 4;
+            if (uncomp === 0xFFFFFFFF) { uncomp = Number(dv.getBigUint64(q, true)); q += 8; }
+            if (comp === 0xFFFFFFFF) { comp = Number(dv.getBigUint64(q, true)); q += 8; }
+            if (off === 0xFFFFFFFF) { off = Number(dv.getBigUint64(q, true)); }
+          }
+          x += 4 + len;
+        }
+        const entry = {
+          name,
+          async text() {
+            const lh = new DataView(await file.slice(off, off + 30).arrayBuffer());
+            if (lh.getUint32(0, true) !== 0x04034b50) throw new Error('Damaged entry: ' + name);
+            const start = off + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
+            let stream = file.slice(start, start + comp).stream();
+            if (method === 8) stream = stream.pipeThrough(new DecompressionStream('deflate-raw'));
+            else if (method !== 0) throw new Error('Unsupported compression in ' + name);
+            return await new Response(stream).text();
+          }
+        };
+        entries.push(entry);
+        byName.set(name, entry);
+      }
+      pos = next;
+    }
+    return { entries, get: n => byName.get(n) };
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Reading the zip(s)
+   * ------------------------------------------------------------------ */
+  function setStatus(msg, err) {
+    const el = $('status');
+    el.textContent = msg || '';
+    el.className = err ? 'err' : '';
+  }
+
+  async function readFiles(files) {
+    raw = new Map(); senderNames = new Map(); senderCounts = new Map(); userInfoId = null;
+    emojiDisplay.clear();
+    let totalMsgs = 0;
+
+    try {
+      for (let fi = 0; fi < files.length; fi++) {
+        const file = files[fi];
+        setStatus(`Scanning ${file.name}. Attachments are skipped, so this is quick even for huge exports…`);
+        await tick();
+        const zip = await openZip(file);
+        const entries = zip.entries;
+
+        // who am I?
+        if (!userInfoId) {
+          const ui_ = entries.find(e => /(^|\/)user_info\.json$/i.test(e.name));
+          if (ui_) {
+            try {
+              const j = JSON.parse(await ui_.text());
+              const u = j.user || j;
+              const id = (u.email || u.name || '').toLowerCase();
+              if (id) { userInfoId = id; if (u.name) senderNames.set(id, u.name); }
+            } catch (e) { /* ignore */ }
+          }
+        }
+
+        const msgFiles = entries.filter(e => /(^|\/)[^\/]+\/messages\.json$/i.test(e.name));
+        for (let i = 0; i < msgFiles.length; i++) {
+          const e = msgFiles[i];
+          const folder = e.name.replace(/\/messages\.json$/i, '');
+          setStatus(`Reading conversation ${i + 1} of ${msgFiles.length}${files.length > 1 ? ` (file ${fi + 1} of ${files.length})` : ''}…`);
+          await tick();
+
+          let conv = raw.get(folder);
+          if (!conv) { conv = { folder, info: null, recs: [], senders: new Map() }; raw.set(folder, conv); }
+
+          const infoEntry = zip.get(folder + '/group_info.json');
+          if (infoEntry && !conv.info) { try { conv.info = JSON.parse(await infoEntry.text()); } catch (x) {} }
+
+          let data;
+          try { data = JSON.parse(await e.text()); } catch (x) { continue; }
+          const msgs = Array.isArray(data) ? data : (data.messages || []);
+          for (const m of msgs) {
+            const ms = parseTs(m.created_date);
+            if (ms === null) continue;
+            const d = dayIndex(ms);
+            if (d < 0 || d >= N) continue;
+            const c = m.creator || {};
+            const id = (c.email || c.name || 'unknown').toLowerCase();
+            if (c.name && !senderNames.has(id)) senderNames.set(id, c.name);
+            if (!conv.senders.has(id)) conv.senders.set(id, c.name || id);
+            senderCounts.set(id, (senderCounts.get(id) || 0) + 1);
+            conv.recs.push([d, id, extractEmojis(m.text), ms]);
+            totalMsgs++;
+          }
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      setStatus('Could not read that file: ' + (err && err.message ? err.message : err), true);
+      return;
+    }
+
+    if (!raw.size) {
+      setStatus('No Google Chat conversations found in that file. In Takeout, make sure Google Chat is ticked.', true);
+      return;
+    }
+    if (!totalMsgs) {
+      setStatus(`Found ${raw.size} conversations, but none have messages in ${YEAR}.`, true);
+      return;
+    }
+
+    // pick "me"
+    let guess = userInfoId && senderCounts.get(userInfoId) ? userInfoId : null;
+    if (!guess) guess = [...senderCounts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    me = guess;
+
+    const sel = $('meSel');
+    sel.innerHTML = '';
+    [...senderCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 60).forEach(([id, n]) => {
+      const o = document.createElement('option');
+      const nm = senderNames.get(id);
+      o.value = id;
+      o.textContent = (nm && nm.toLowerCase() !== id ? `${nm} (${id})` : id) + ` · ${fmt(n)} msgs`;
+      sel.appendChild(o);
+    });
+    sel.value = me;
+
+    setStatus('');
+    document.body.classList.add('loaded');
+    $('foot').hidden = false;
+    $('dropTitle').textContent = 'Load a different export';
+    $('dropSub').textContent = `Loaded ${files.length > 1 ? files.length + ' files' : files[0].name}`;
+    aggregate();
+    renderAll();
+    $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Aggregation
+   * ------------------------------------------------------------------ */
+  function addEmoji(map, e, d) {
+    let a = map.get(e);
+    if (!a) { a = new Uint32Array(N); map.set(e, a); }
+    a[d]++;
+  }
+
+  function aggregate() {
+    convos = [];
+    ui.sentCache = null;
+    for (const c of raw.values()) {
+      if (!c.recs.length) continue;
+      const total = new Uint32Array(N), mine = new Uint32Array(N);
+      const emAll = new Map(), emMine = new Map(), emBy = new Map();
+      let sumT = 0, sumM = 0, emT = 0, emM = 0;
+      for (const [d, id, ems] of c.recs) {
+        total[d]++; sumT++;
+        const isMine = id === me;
+        if (isMine) { mine[d]++; sumM++; }
+        if (ems) for (const e of ems) {
+          addEmoji(emAll, e, d); emT++;
+          let bm = emBy.get(e); if (!bm) { bm = new Map(); emBy.set(e, bm); }
+          bm.set(id, (bm.get(id) || 0) + 1);
+          if (isMine) { addEmoji(emMine, e, d); emM++; }
+        }
+      }
+      convos.push({ folder: c.folder, name: nameFor(c), total, mine, sumT, sumM, emAll, emMine, emBy, emT, emM, resp: computeResponses(c.recs) });
+    }
+    // de-duplicate identical names
+    const seen = new Map();
+    convos.sort((a, b) => b.sumT - a.sumT);
+    for (const c of convos) {
+      const k = seen.get(c.name) || 0;
+      seen.set(c.name, k + 1);
+      if (k) c.name = `${c.name} (${k + 1})`;
+    }
+    ui.selConvos = new Set(convos.map((_, i) => i));
+    ui.picked = new Set();
+  }
+
+  function computeResponses(recs) {
+    const sorted = recs.slice().sort((a, b) => a[3] - b[3]);
+    const lists = { all: [], mine: [], theirs: [] };
+    const counts = { all: 0, mine: 0, theirs: 0 };
+    const push = (k, d, v) => { (lists[k][d] || (lists[k][d] = [])).push(v); counts[k]++; };
+    for (let i = 1; i < sorted.length; i++) {
+      const cur = sorted[i], prev = sorted[i - 1];
+      if (cur[1] === prev[1]) continue;
+      const sec = Math.max(1, (cur[3] - prev[3]) / 1000);
+      push('all', cur[0], sec);
+      if (cur[1] === me) push('mine', cur[0], sec);
+      else if (prev[1] === me) push('theirs', cur[0], sec);
+    }
+    const out = {};
+    for (const k of ['all', 'mine', 'theirs']) {
+      out[k] = { count: counts[k], lists: lists[k] };
+    }
+    return out;
+  }
+
+  function nameFor(c) {
+    const trunc = s => s.length > 44 ? s.slice(0, 43) + '…' : s;
+    const info = c.info || {};
+    if (info.name && info.name.trim()) return trunc(info.name.trim());
+    let names = (info.members || []).filter(m => (m.email || m.name || '').toLowerCase() !== me).map(m => m.name || m.email).filter(Boolean);
+    if (!names.length) names = [...c.senders.entries()].filter(([id]) => id !== me).map(([, n]) => n);
+    if (names.length) return trunc(names.join(', '));
+    const base = c.folder.split('/').pop();
+    return trunc(base || 'Unnamed conversation');
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Charts
+   * ------------------------------------------------------------------ */
+  Chart.defaults.color = '#a99fc9';
+  Chart.defaults.borderColor = 'rgba(169,159,201,.14)';
+  Chart.defaults.font.family = '"Figtree", system-ui, sans-serif';
+
+  function mkChart(id, cfg) {
+    if (charts[id]) charts[id].destroy();
+    charts[id] = new Chart($(id), cfg);
+  }
+
+  function smoothed(arr, on) {
+    if (!on) return Array.from(arr);
+    const out = new Array(arr.length);
+    for (let i = 0; i < arr.length; i++) {
+      const lo = Math.max(0, i - 3), hi = Math.min(arr.length - 1, i + 3);
+      let s = 0;
+      for (let j = lo; j <= hi; j++) s += arr[j];
+      out[i] = Math.round((s / (hi - lo + 1)) * 100) / 100;
+    }
+    return out;
+  }
+
+  function lineDs(label, data, color, stacked, extra) {
+    return Object.assign({
+      label, data, borderColor: color,
+      backgroundColor: stacked ? color + 'b3' : color,
+      fill: !!stacked, borderWidth: stacked ? 1.5 : 2,
+      pointRadius: 0, pointHoverRadius: 4, tension: 0.25
+    }, extra || {});
+  }
+
+  function medianOf(l) {
+    const a = l.slice().sort((x, y) => x - y), m = a.length >> 1;
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+
+  function lineOptions(yTitle, stacked) {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 14 } },
+        tooltip: {
+          itemSort: (a, b) => b.parsed.y - a.parsed.y,
+          filter: item => item.parsed.y > 0,
+          callbacks: { title: items => fmtDay(items[0].label, true) }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 12, maxRotation: 0, callback(v) { return fmtDay(this.getLabelForValue(v)); } } },
+        y: { beginAtZero: true, stacked: !!stacked, title: { display: true, text: yTitle } }
+      }
+    };
+  }
+
+  function renderConvoChart(canvasId, key, state) {
+    const rankKey = key === 'total' ? 'sumT' : 'sumM';
+    const list = convos.filter(c => c[rankKey] > 0).sort((a, b) => b[rankKey] - a[rankKey]).slice(0, state.n);
+    mkChart(canvasId, {
+      type: 'line',
+      data: {
+        labels: LABELS,
+        datasets: list.map((c, i) => lineDs(c.name, smoothed(c[key], state.smooth), PALETTE[i % PALETTE.length], state.stack))
+      },
+      options: lineOptions(state.smooth ? 'Messages per day (7-day average)' : 'Messages per day', state.stack)
+    });
+  }
+
+  function buildControls(el, state, canvasId, key) {
+    const seg = (k, a, b) => `
+      <div class="seg" role="group">
+        <button type="button" data-k="${k}" data-v="0" aria-pressed="${!state[k]}">${a}</button>
+        <button type="button" data-k="${k}" data-v="1" aria-pressed="${!!state[k]}">${b}</button>
+      </div>`;
+    el.innerHTML = `
+      <label>Show top
+        <select data-k="n" aria-label="Number of conversations">
+          ${[5, 10, 20, 50].map(n => `<option value="${n}" ${n === state.n ? 'selected' : ''}>${n}</option>`).join('')}
+        </select>
+        conversations
+      </label>
+      ${seg('smooth', 'Daily', '7-day average')}
+      ${seg('stack', 'Lines', 'Stacked')}`;
+    el.onchange = e => { if (e.target.dataset.k === 'n') { state.n = +e.target.value; renderConvoChart(canvasId, key, state); } };
+    el.onclick = e => {
+      const b = e.target.closest('button[data-k]');
+      if (!b) return;
+      state[b.dataset.k] = +b.dataset.v;
+      b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      renderConvoChart(canvasId, key, state);
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Stat tiles
+   * ------------------------------------------------------------------ */
+  function renderTiles() {
+    const totalAll = convos.reduce((s, c) => s + c.sumT, 0);
+    const totalMine = convos.reduce((s, c) => s + c.sumM, 0);
+    const perDay = new Uint32Array(N);
+    const emTotals = new Map();
+    for (const c of convos) {
+      for (let i = 0; i < N; i++) perDay[i] += c.total[i];
+      for (const [e, a] of c.emAll) emTotals.set(e, (emTotals.get(e) || 0) + a.reduce((x, y) => x + y, 0));
+    }
+    let bi = 0;
+    for (let i = 1; i < N; i++) if (perDay[i] > perDay[bi]) bi = i;
+    const topEmoji = [...emTotals.entries()].sort((a, b) => b[1] - a[1])[0];
+    const share = totalAll ? Math.round(totalMine / totalAll * 100) : 0;
+    const top = convos[0];
+
+    $('rangeNote').textContent = `${fmtDay(LABELS[0])} to ${fmtDay(LABELS[N - 1])}, ${YEAR}`;
+    $('tiles').innerHTML = `
+      <div class="tile t-coral"><div class="big">${fmt(totalAll)}</div><div class="cap">messages across all your chats</div></div>
+      <div class="tile t-sun"><div class="big">${fmt(totalMine)}</div><div class="cap">sent by you, ${share}% of the total</div></div>
+      <div class="tile t-mint"><div class="big">${fmt(convos.length)}</div><div class="cap">conversations with activity</div></div>
+      <div class="tile t-sky"><div class="big mid">${esc(fmtDay(LABELS[bi]))}</div><div class="cap">busiest day, ${fmt(perDay[bi])} messages</div></div>
+      <div class="tile t-grape"><div class="big mid">${esc(top.name)}</div><div class="cap">most active conversation, ${fmt(top.sumT)} messages</div></div>
+      <div class="tile t-coral" style="background:var(--paper)"><div class="big" style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',var(--display)">${topEmoji ? esc(emojiDisplay.get(topEmoji[0]) || topEmoji[0]) : '–'}</div><div class="cap">${topEmoji ? `your most-used emoji, ${fmt(topEmoji[1])} times` : 'no emojis found'}</div></div>`;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Rankings
+   * ------------------------------------------------------------------ */
+  function renderTop(id, rankKey, color) {
+    const list = convos.filter(c => c[rankKey] > 0).sort((a, b) => b[rankKey] - a[rankKey]).slice(0, 20);
+    const max = list.length ? list[0][rankKey] : 1;
+    $(id).innerHTML = list.map((c, i) => `
+      <li>
+        <span class="pos">${i + 1}</span>
+        <div>
+          <div class="top"><span class="nm" title="${esc(c.name)}">${esc(c.name)}</span><span class="num">${fmt(c[rankKey])}</span></div>
+          <div class="bar"><i style="width:${(c[rankKey] / max * 100).toFixed(1)}%;--bar:${color}"></i></div>
+        </div>
+      </li>`).join('') || '<li class="empty">No messages to rank.</li>';
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Emoji section
+   * ------------------------------------------------------------------ */
+  const emKey = () => ui.emojiWho === 'mine' ? 'emMine' : 'emAll';
+  const emSumKey = () => ui.emojiWho === 'mine' ? 'emM' : 'emT';
+
+  function renderConvList() {
+    const q = $('convSearch').value.trim().toLowerCase();
+    const order = convos.map((c, i) => i).sort((a, b) => convos[b][emSumKey()] - convos[a][emSumKey()] || convos[b].sumT - convos[a].sumT);
+    $('convUl').innerHTML = order
+      .filter(i => !q || convos[i].name.toLowerCase().includes(q))
+      .map(i => `
+        <li><label>
+          <input type="checkbox" data-i="${i}" ${ui.selConvos.has(i) ? 'checked' : ''}>
+          <span class="nm" title="${esc(convos[i].name)}">${esc(convos[i].name)}</span>
+          <span class="ct" title="emojis">${fmt(convos[i][emSumKey()])}</span>
+        </label></li>`).join('');
+  }
+
+  function computeEmojiTotals() {
+    const map = new Map();
+    for (const i of ui.selConvos) {
+      for (const [e, a] of convos[i][emKey()]) {
+        let t = map.get(e);
+        if (!t) { t = { e, total: 0, days: new Array(N).fill(0) }; map.set(e, t); }
+        for (let d = 0; d < N; d++) { t.days[d] += a[d]; t.total += a[d]; }
+      }
+    }
+    ui.emojiTotals = [...map.values()].sort((a, b) => b.total - a.total);
+  }
+
+  function renderEmoji(resetPick) {
+    computeEmojiTotals();
+    const top = ui.emojiTotals.slice(0, 30);
+    const present = new Set(top.map(t => t.e));
+    if (resetPick) ui.picked = new Set(top.slice(0, 6).map(t => t.e));
+    else {
+      ui.picked = new Set([...ui.picked].filter(e => present.has(e)));
+      if (!ui.picked.size) ui.picked = new Set(top.slice(0, 6).map(t => t.e));
+    }
+
+    $('emojiEmpty').hidden = top.length > 0;
+    $('chips').innerHTML = top.map((t, i) => `
+      <button type="button" class="chip" data-e="${esc(t.e)}" style="--c:${PALETTE[i % PALETTE.length]}" aria-pressed="${ui.picked.has(t.e)}">
+        <span class="e">${esc(emojiDisplay.get(t.e) || t.e)}</span><span class="n">${fmt(t.total)}</span>
+      </button>`).join('');
+
+    if (!top.length) {
+      if (charts.emojiChart) { charts.emojiChart.destroy(); delete charts.emojiChart; }
+      destroyPies();
+      $('emojiChart').parentElement.style.display = 'none';
+      $('pieGrid').hidden = true;
+      return;
+    }
+    drawEmojiView();
+  }
+
+  function destroyPies() {
+    Object.keys(charts).filter(k => k.startsWith('pie_')).forEach(k => { charts[k].destroy(); delete charts[k]; });
+  }
+
+  function drawEmojiView() {
+    const pie = ui.emojiView === 'pie';
+    $('emojiChart').parentElement.style.display = pie ? 'none' : '';
+    $('pieGrid').hidden = !pie;
+    $('emojiSmooth').hidden = pie;
+    $('emojiStack').hidden = pie;
+    if (pie) renderPies(); else { destroyPies(); drawEmojiChart(); }
+  }
+
+  const senderLabel = id => id === me ? 'You' : (senderNames.get(id) || id.split('@')[0]);
+
+  function renderPies() {
+    destroyPies();
+    const picks = ui.emojiTotals.slice(0, 30).filter(t => ui.picked.has(t.e));
+    const per = new Map(), overall = new Map();
+    for (const t of picks) per.set(t.e, new Map());
+    for (const i of ui.selConvos) for (const [e, m] of convos[i].emBy) {
+      const dst = per.get(e);
+      if (!dst) continue;
+      for (const [id, n] of m) {
+        if (ui.emojiWho === 'mine' && id !== me) continue;
+        dst.set(id, (dst.get(id) || 0) + n);
+        overall.set(id, (overall.get(id) || 0) + n);
+      }
+    }
+    const order = [...overall.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    const color = id => PALETTE[order.indexOf(id) % PALETTE.length];
+    const OTHERS = '#6f6697', MAXS = 7;
+
+    const built = picks.map((t, idx) => {
+      const rows = [...per.get(t.e).entries()].sort((a, b) => b[1] - a[1]);
+      const total = rows.reduce((x, r) => x + r[1], 0);
+      const slices = rows.slice(0, MAXS).map(([id, n]) => ({ label: senderLabel(id), n, c: color(id) }));
+      const rest = rows.slice(MAXS).reduce((x, r) => x + r[1], 0);
+      if (rest) slices.push({ label: `${rows.length - MAXS} others`, n: rest, c: OTHERS });
+      return { t, total, slices, id: 'pie_' + idx };
+    });
+
+    const pct = (n, tot) => { const p = n / tot * 100; return p > 0 && p < 1 ? '<1%' : Math.round(p) + '%'; };
+    $('pieGrid').innerHTML = built.map(b => `
+      <div class="pie-card">
+        <div class="pie-head"><span class="e">${esc(emojiDisplay.get(b.t.e) || b.t.e)}</span><span class="tot">${fmt(b.total)} sent</span></div>
+        <div class="pie-wrap"><canvas id="${b.id}"></canvas></div>
+        <ul class="pie-leg">${b.slices.map(sl => `<li><i style="background:${sl.c}"></i><span class="nm" title="${esc(sl.label)}">${esc(sl.label)}</span><span class="ct">${fmt(sl.n)} · ${pct(sl.n, b.total)}</span></li>`).join('')}</ul>
+      </div>`).join('');
+
+    for (const b of built) {
+      mkChart(b.id, {
+        type: 'pie',
+        data: { labels: b.slices.map(x => x.label), datasets: [{ data: b.slices.map(x => x.n), backgroundColor: b.slices.map(x => x.c), borderColor: '#2f2552', borderWidth: 2 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.label}: ${fmt(c.parsed)} (${pct(c.parsed, b.total)})` } } }
+        }
+      });
+    }
+  }
+
+  function drawEmojiChart() {
+    const top = ui.emojiTotals.slice(0, 30);
+    const sets = top.map((t, i) => ({ t, i })).filter(({ t }) => ui.picked.has(t.e));
+    const st = ui.emojiStack;
+    const opts = lineOptions(ui.emojiSmooth ? 'Emojis per day (7-day average)' : 'Emojis per day', st);
+    opts.plugins.legend.labels.font = { size: 16 };
+    mkChart('emojiChart', {
+      type: 'line',
+      data: {
+        labels: LABELS,
+        datasets: sets.map(({ t, i }) => lineDs(emojiDisplay.get(t.e) || t.e, smoothed(t.days, ui.emojiSmooth), PALETTE[i % PALETTE.length], st))
+      },
+      options: opts
+    });
+  }
+
+  function renderMyEmoji() {
+    const total = new Array(N).fill(0);
+    const per = new Map();
+    for (const c of convos) {
+      for (const [e, a] of c.emMine) {
+        let t = per.get(e);
+        if (!t) { t = { e, sum: 0, days: new Array(N).fill(0) }; per.set(e, t); }
+        for (let d = 0; d < N; d++) { t.days[d] += a[d]; t.sum += a[d]; total[d] += a[d]; }
+      }
+    }
+    const grand = total.reduce((x, y) => x + y, 0);
+    const box = $('myEmojiChart').parentElement;
+    $('myEmojiEmpty').hidden = grand > 0;
+    box.style.display = grand > 0 ? '' : 'none';
+    if (!grand) { if (charts.myEmojiChart) { charts.myEmojiChart.destroy(); delete charts.myEmojiChart; } return; }
+
+    $('myEmojiSub').textContent = `You sent ${fmt(grand)} emojis. The thick line is your daily total; the others are your five favorites.`;
+    const favs = [...per.values()].sort((a, b) => b.sum - a.sum).slice(0, 5);
+    const on = ui.myEmojiSmooth;
+    const opts = lineOptions(on ? 'Emojis sent per day (7-day average)' : 'Emojis sent per day');
+    opts.plugins.legend.labels.font = { size: 15 };
+    mkChart('myEmojiChart', {
+      type: 'line',
+      data: {
+        labels: LABELS,
+        datasets: [
+          { label: 'All emojis', data: smoothed(total, on), borderColor: '#f3eeff', backgroundColor: '#f3eeff', borderWidth: 3.5, pointRadius: 0, pointHoverRadius: 4, tension: 0.25 },
+          ...favs.map((t, i) => ({
+            label: emojiDisplay.get(t.e) || t.e,
+            data: smoothed(t.days, on),
+            borderColor: PALETTE[i % PALETTE.length], backgroundColor: PALETTE[i % PALETTE.length],
+            borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.25
+          }))
+        ]
+      },
+      options: opts
+    });
+  }
+
+  const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const MONTH_OF = LABELS.map(l => +l.slice(5, 7));
+  const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+  function sentByEmoji() {
+    if (ui.sentCache) return ui.sentCache;
+    const map = new Map();
+    for (const c of convos) for (const [e, a] of c.emMine) {
+      let t = map.get(e);
+      if (!t) { t = new Array(N).fill(0); map.set(e, t); }
+      for (let d = 0; d < N; d++) t[d] += a[d];
+    }
+    return (ui.sentCache = map);
+  }
+
+  function renderBars() {
+    const mv = ui.bar.month;
+    const lastM = MONTH_OF[N - 1];
+    $('barMonths').innerHTML = ['all', ...Array.from({ length: lastM }, (_, i) => i + 1)].map(v =>
+      `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(mv)}">${v === 'all' ? 'Overall' : MONTH_NAMES[v - 1].slice(0, 3)}</button>`).join('');
+
+    const rows = [];
+    for (const [e, days] of sentByEmoji()) {
+      let sum = 0;
+      for (let d = 0; d < N; d++) if (mv === 'all' || MONTH_OF[d] === +mv) sum += days[d];
+      if (sum > 0) rows.push([e, sum]);
+    }
+    rows.sort((a, b) => b[1] - a[1]);
+    const total = rows.reduce((x, r) => x + r[1], 0);
+    const top = rows.slice(0, ui.bar.n);
+    const when = mv === 'all' ? `in ${YEAR}` : `in ${MONTH_NAMES[mv - 1]}`;
+
+    $('barEmpty').hidden = top.length > 0;
+    $('vbarsWrap').hidden = top.length === 0;
+    $('barSummary').textContent = top.length
+      ? `You sent ${fmt(total)} emojis ${when}, ${fmt(rows.length)} different ones. Showing the top ${top.length}.`
+      : '';
+    if (!top.length) { $('vbars').innerHTML = ''; return; }
+
+    const max = top[0][1], H = 300;
+    $('vbars').innerHTML = top.map((r, i) => `
+      <div class="vcol" title="${fmt(r[1])} sent">
+        <span class="vcnt">${fmt(r[1])}</span>
+        <span class="vbar" style="height:${Math.max(4, Math.round(r[1] / max * H))}px;background:${PALETTE[i % PALETTE.length]}"></span>
+        <span class="ve">${esc(emojiDisplay.get(r[0]) || r[0])}</span>
+      </div>`).join('');
+  }
+
+  const RESP_TICKS = [1, 5, 15, 60, 300, 900, 3600, 10800, 43200, 86400, 259200, 604800, 1209600, 2419200, 7257600];
+
+  function fmtDur(sec) {
+    if (sec < 60) return Math.round(sec) + 's';
+    if (sec < 3600) return Math.round(sec / 60) + 'm';
+    if (sec < 86400) return +(sec / 3600).toFixed(1) + 'h';
+    if (sec < 604800) return +(sec / 86400).toFixed(1) + 'd';
+    return +(sec / 604800).toFixed(1) + 'w';
+  }
+
+  function fmtDurLong(sec) {
+    sec = Math.round(sec);
+    const units = [['w', 604800], ['d', 86400], ['h', 3600], ['m', 60], ['s', 1]];
+    const parts = [];
+    for (const [u, n] of units) {
+      const v = Math.floor(sec / n);
+      if (v > 0) { parts.push(v + u); sec -= v * n; }
+      if (parts.length === 2) break;
+    }
+    return parts.length ? parts.join(' ') : '0s';
+  }
+
+  // keeps the y-axis labels visible while the wide daily chart is scrolled sideways
+  const stickyY = {
+    id: 'stickyY',
+    afterDraw(chart) {
+      const sc = $('respScroll');
+      const x0 = sc ? sc.scrollLeft : 0;
+      if (!(x0 > 0)) return;
+      const { ctx, chartArea: a, scales: { y } } = chart;
+      ctx.save();
+      ctx.fillStyle = '#221a3d';
+      ctx.fillRect(x0, 0, a.left, chart.height);
+      ctx.strokeStyle = 'rgba(169,159,201,.25)';
+      ctx.beginPath(); ctx.moveTo(x0 + a.left, a.top); ctx.lineTo(x0 + a.left, a.bottom); ctx.stroke();
+      ctx.fillStyle = '#a99fc9';
+      ctx.font = '12px Figtree, system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      y.ticks.forEach(t => ctx.fillText(t.label != null ? t.label : fmtDur(t.value), x0 + a.left - 8, y.getPixelForValue(t.value)));
+      ctx.translate(x0 + 12, (a.top + a.bottom) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.fillText('Median time to reply (log scale)', 0, 0);
+      ctx.restore();
+    }
+  };
+
+  function respBuckets(gran) {
+    if (gran === 'day') return { n: N, of: d => d, label: b => LABELS[b] };
+    if (gran === 'week') return { n: Math.ceil(N / 7), of: d => Math.floor(d / 7), label: b => LABELS[b * 7] };
+    const first = [];
+    for (let d = N - 1; d >= 0; d--) first[MONTH_OF[d] - 1] = d;
+    return { n: MONTH_OF[N - 1], of: d => MONTH_OF[d] - 1, label: b => LABELS[first[b]] };
+  }
+
+  function renderResp() {
+    const w = ui.resp.who, g = ui.resp.gran, B = respBuckets(g);
+    const ranked = convos.filter(c => c.resp[w].count > 0)
+      .sort((a, b) => b.resp[w].count - a.resp[w].count).slice(0, ui.resp.n);
+    $('respEmpty').hidden = ranked.length > 0;
+    $('respScroll').hidden = ranked.length === 0;
+    $('respLegend').hidden = ranked.length === 0;
+    if (!ranked.length) { if (charts.respChart) { charts.respChart.destroy(); delete charts.respChart; } return; }
+
+    const series = ranked.map(c => {
+      const bins = Array.from({ length: B.n }, () => []);
+      const L = c.resp[w].lists;
+      for (let d = 0; d < N; d++) if (L[d]) for (const v of L[d]) bins[B.of(d)].push(v);
+      return bins.map(x => x.length ? medianOf(x) : null);
+    });
+
+    let lo = Infinity, hi = 0;
+    for (const arr of series) for (const v of arr) if (v !== null) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    let min = 1;
+    for (const t of RESP_TICKS) if (t <= lo) min = t;
+    let max = RESP_TICKS.find(t => t >= hi) || hi * 1.2;
+    if (max <= min) max = RESP_TICKS.find(t => t > min) || min * 10;
+
+    const monthName = (iso, style) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: style, timeZone: 'UTC' });
+    const opts = lineOptions('');
+    opts.plugins.legend.display = false;
+    opts.scales.y = {
+      type: 'logarithmic', min, max,
+      title: { display: true, text: 'Median time to reply (log scale)' },
+      ticks: { callback: v => fmtDur(v), autoSkip: false },
+      afterBuildTicks(axis) { axis.ticks = RESP_TICKS.filter(v => v >= min && v <= max).map(value => ({ value })); }
+    };
+    opts.scales.x.ticks.callback = function (v) {
+      const iso = this.getLabelForValue(v);
+      return g === 'month' ? monthName(iso, 'short') : fmtDay(iso);
+    };
+    opts.plugins.tooltip.callbacks.title = items => {
+      const iso = items[0].label;
+      return g === 'day' ? fmtDay(iso, true) : g === 'week' ? 'Week of ' + fmtDay(iso) : monthName(iso, 'long');
+    };
+    opts.plugins.tooltip.callbacks.label = ctx => `${ctx.dataset.label}: ${fmtDurLong(ctx.parsed.y)}`;
+
+    // daily view is spread out wider than the page and scrolls sideways
+    const sc = $('respScroll');
+    sc.scrollLeft = 0;
+    $('respBox').style.width = g === 'day' ? Math.max(sc.clientWidth, N * 12) + 'px' : '100%';
+
+    mkChart('respChart', {
+      type: 'line',
+      plugins: [stickyY],
+      data: {
+        labels: Array.from({ length: B.n }, (_, i) => B.label(i)),
+        datasets: ranked.map((c, i) => lineDs(c.name, series[i], PALETTE[i % PALETTE.length], false, {
+          borderWidth: g === 'day' ? 1.5 : 2.5, pointRadius: g === 'day' ? 2.5 : 4, pointHoverRadius: 6, tension: 0, spanGaps: true
+        }))
+      },
+      options: opts
+    });
+
+    $('respLegend').innerHTML = ranked.map((c, i) =>
+      `<button type="button" data-i="${i}" aria-pressed="true" title="${esc(c.name)}"><i style="background:${PALETTE[i % PALETTE.length]}"></i><span>${esc(c.name)}</span></button>`).join('');
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Render everything
+   * ------------------------------------------------------------------ */
+  function renderAll() {
+    renderTiles();
+    buildControls(document.querySelector('[data-chart=allChart]'), ui.all, 'allChart', 'total');
+    buildControls(document.querySelector('[data-chart=mineChart]'), ui.mine, 'mineChart', 'mine');
+    renderConvoChart('allChart', 'total', ui.all);
+    renderConvoChart('mineChart', 'mine', ui.mine);
+    renderTop('topAll', 'sumT', 'var(--coral)');
+    renderTop('topMine', 'sumM', 'var(--sun)');
+    $('convSearch').value = '';
+    renderConvList();
+    renderEmoji(true);
+    renderMyEmoji();
+    renderBars();
+    renderResp();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Events
+   * ------------------------------------------------------------------ */
+  $('file').addEventListener('change', e => { if (e.target.files.length) readFiles([...e.target.files]); });
+
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => {
+    const files = [...e.dataTransfer.files].filter(f => /\.zip$/i.test(f.name));
+    if (files.length) readFiles(files); else setStatus('Please drop a .zip file.', true);
+  });
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('drop', e => e.preventDefault());
+
+  $('meSel').addEventListener('change', e => { me = e.target.value; aggregate(); renderAll(); });
+
+  $('convUl').addEventListener('change', e => {
+    const i = +e.target.dataset.i;
+    if (e.target.checked) ui.selConvos.add(i); else ui.selConvos.delete(i);
+    renderEmoji(false);
+  });
+  $('selAll').addEventListener('click', () => { ui.selConvos = new Set(convos.map((_, i) => i)); renderConvList(); renderEmoji(false); });
+  $('selNone').addEventListener('click', () => { ui.selConvos = new Set(); renderConvList(); renderEmoji(false); });
+  $('convSearch').addEventListener('input', renderConvList);
+
+  $('chips').addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    const k = b.dataset.e;
+    if (ui.picked.has(k)) ui.picked.delete(k); else ui.picked.add(k);
+    b.setAttribute('aria-pressed', ui.picked.has(k));
+    drawEmojiView();
+  });
+
+  function seg(id, handler) {
+    $(id).addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      handler(b.dataset.v);
+    });
+  }
+  seg('emojiWho', v => { ui.emojiWho = v; renderConvList(); renderEmoji(true); });
+  seg('myEmojiSmooth', v => { ui.myEmojiSmooth = +v; renderMyEmoji(); });
+  $('barMonths').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    ui.bar.month = b.dataset.v;
+    renderBars();
+  });
+  $('barN').addEventListener('change', e => { ui.bar.n = +e.target.value; renderBars(); });
+  let scrollQueued = false;
+  $('respScroll').addEventListener('scroll', () => {
+    if (scrollQueued || !charts.respChart) return;
+    scrollQueued = true;
+    requestAnimationFrame(() => { scrollQueued = false; if (charts.respChart) charts.respChart.draw(); });
+  });
+  $('respLegend').addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]');
+    const ch = charts.respChart;
+    if (!b || !ch) return;
+    const i = +b.dataset.i;
+    ch.setDatasetVisibility(i, !ch.isDatasetVisible(i));
+    b.setAttribute('aria-pressed', ch.isDatasetVisible(i));
+    ch.update();
+  });
+  seg('respGran', v => { ui.resp.gran = v; renderResp(); });
+  seg('emojiView', v => { ui.emojiView = v; drawEmojiView(); });
+  seg('emojiStack', v => { ui.emojiStack = +v; drawEmojiChart(); });
+  seg('respWho', v => { ui.resp.who = v; renderResp(); });
+  $('respN').addEventListener('change', e => { ui.resp.n = +e.target.value; renderResp(); });
+  seg('emojiSmooth', v => { ui.emojiSmooth = +v; if (ui.emojiTotals.length) drawEmojiChart(); });
+})();
+</script>
+</body>
+</html>
