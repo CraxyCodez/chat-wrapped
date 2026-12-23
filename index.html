@@ -56,29 +56,36 @@
   .loaded .hero h1 .l3 { -webkit-text-stroke-width: 1.5px; }
   .loaded .hero p.lede, .loaded #help { display: none; }
 
-  .drop {
-    display: block;
-    margin-top: 36px;
-    padding: 36px 28px;
-    border: 3px dashed var(--grape);
-    border-radius: 28px;
-    background: var(--ink-2);
-    cursor: pointer;
-    transition: background .15s, border-color .15s, transform .15s;
-  }
-  .drop:hover, .drop.over { background: var(--ink-3); border-color: var(--mint); }
-  .drop strong { font-family: var(--display); font-size: 1.6rem; display: block; }
-  .drop span { color: var(--muted); }
-  .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .drop:focus-within { outline: 3px solid var(--sun); outline-offset: 3px; }
-  .loaded .drop { padding: 12px 18px; margin-top: 14px; border-width: 2px; border-radius: 16px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
-  .loaded .drop strong { font-size: 1rem; }
+.picker { margin-top: 36px; }
+  .loaded .picker { display: none; }
+  .drop { padding: 32px 28px; border: 3px dashed var(--grape); border-radius: 28px; background: var(--ink-2); transition: background .15s, border-color .15s; }
+  .drop.over { background: var(--ink-3); border-color: var(--mint); }
+  .drop strong { font-family: var(--display); font-size: 1.7rem; letter-spacing: -0.02em; display: block; }
+  .drop .sub { color: var(--muted); display: block; margin-top: 6px; max-width: 62ch; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; align-items: center; }
+  .btn { background: var(--ink-3); color: var(--paper); border: 0; border-radius: 14px; padding: 12px 20px; font-weight: 600; cursor: pointer; }
+  .btn.primary { background: var(--sun); color: var(--ink); font-size: 1.1rem; padding: 14px 26px; }
+  .btn.primary:hover { background: #ffd966; }
+  .btn.go { background: var(--coral); color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 1.2rem; padding: 14px 30px; }
+  .btn.go:hover:not(:disabled) { background: #ff7a7e; }
+  .btn:disabled { opacity: .35; cursor: not-allowed; }
+  .btn.link { background: none; color: var(--muted); padding: 10px 6px; text-decoration: underline; font-weight: 500; }
+  .btn.link:hover { color: var(--paper); }
+  .filelist { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+  .filelist li { display: flex; align-items: center; gap: 12px; background: var(--ink-2); border-radius: 14px; padding: 6px 8px 6px 16px; }
+  .filelist .ok { color: var(--mint); font-weight: 600; }
+  .filelist .fn { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+  .filelist .fs { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .filelist .rm { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 8px 12px; border-radius: 10px; }
+  .filelist .rm:hover { color: var(--coral); background: var(--ink-3); }
+  #missing { color: var(--sun); margin: 12px 0 0; font-weight: 500; }
+  .actions { display: flex; align-items: center; gap: 14px; margin-top: 18px; flex-wrap: wrap; }
 
-  #help { margin-top: 18px; color: var(--muted); max-width: 70ch; }
+    #help { margin-top: 18px; color: var(--muted); max-width: 70ch; }
   #help summary { cursor: pointer; color: var(--paper); font-weight: 600; }
   #help ol { margin: 10px 0 0; padding-left: 22px; }
   #help li { margin: 4px 0; }
-  #help code { background: var(--ink-3); padding: 1px 6px; border-radius: 6px; }
+  #help a { color: var(--sky); }
 
   #status { margin-top: 16px; min-height: 1.5em; color: var(--sun); font-weight: 500; }
   #status.err { color: var(--coral); }
@@ -201,25 +208,40 @@
   <h1><span class="l1">Google Chat</span> <span class="l2">Wrapped</span> <span class="l3">2026</span></h1>
   <p class="lede">Drop in your Google Takeout export and see which conversations ate your year, and which emojis carried them.</p>
 
-  <label class="drop" id="drop">
-    <input type="file" id="file" accept=".zip,application/zip" multiple>
-    <strong id="dropTitle">Choose your Takeout .zip</strong>
-    <span id="dropSub">or drag it onto this box. Everything stays in your browser, nothing is uploaded. Huge exports are fine.</span>
-  </label>
+  <div class="picker">
+    <div class="drop" id="drop">
+      <strong id="dropTitle">Step 1: Add your Google files</strong>
+      <span class="sub">Drag them anywhere onto this page, or use the button. Don’t unzip them. If Google sent you more than one zip, add them all. Nothing is uploaded: your chats stay on this computer.</span>
+      <div class="btnrow">
+        <button type="button" class="btn primary" id="pickZip">Choose zip files</button>
+        <button type="button" class="btn link" id="pickDir">Already unzipped? Choose the folder</button>
+      </div>
+    </div>
+    <input type="file" id="fileZip" accept=".zip,application/zip" multiple hidden>
+    <input type="file" id="fileDir" webkitdirectory multiple hidden>
+    <ul class="filelist" id="fileList" aria-label="Files added"></ul>
+    <p id="missing" hidden></p>
+    <div class="actions">
+      <button type="button" class="btn go" id="goBtn" disabled>Step 2: Make my Wrapped</button>
+      <button type="button" class="btn link" id="clearBtn" hidden>Start over</button>
+    </div>
+  </div>
   <div id="status" role="status" aria-live="polite"></div>
 
-  <details id="help">
-    <summary>How do I get the file?</summary>
+  <details id="help" open>
+    <summary>How do I get my files from Google?</summary>
     <ol>
-      <li>Open <code>takeout.google.com</code> and choose “Deselect all”.</li>
-      <li>Tick only <strong>Google Chat</strong> and create the export.</li>
-      <li>Download the .zip when it arrives by email. If Google split it into several zips, you can select them all at once.</li>
+      <li>Go to <a href="https://takeout.google.com" target="_blank" rel="noopener">takeout.google.com</a> and click “Deselect all”.</li>
+      <li>Tick only <strong>Google Chat</strong>, then click “Next step”.</li>
+      <li>Choose <strong>.zip</strong> as the file type, then click “Create export”.</li>
+      <li>When Google emails you, download <strong>every</strong> file it lists. They usually land in your Downloads folder.</li>
     </ol>
   </details>
 </header>
 
 <main class="wrap" id="results">
   <div class="whoami">
+    <button type="button" class="btn link" id="again">← Load different files</button>
     <label for="meSel">Messages sent by you are those from</label>
     <select id="meSel"></select>
     <span id="rangeNote"></span>
@@ -556,71 +578,174 @@
     el.className = err ? 'err' : '';
   }
 
-  async function readFiles(files) {
+  /* ---- choosing files ---- */
+  let chosen = [];   // zips, plus at most one "unzipped folder" entry
+  let busy = false;
+  const RELEVANT = /(^|\/)(messages|group_info|user_info)\.json$/i;
+  const fmtSize = b => b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+
+  function addFiles(pairs) {
+    if (busy) return;
+    let recognised = 0, tgz = false;
+    for (const { file, path } of pairs) {
+      if (/\.zip$/i.test(file.name)) {
+        // "name (1).zip" of the same size is a second download of the same file
+        const key = file.name.replace(/ \(\d+\)(?=\.zip$)/i, '') + '|' + file.size;
+        if (!chosen.some(p => p.key === key)) chosen.push({ key, kind: 'zip', file, name: file.name, size: file.size });
+        recognised++;
+      } else if (/\.(tgz|tar\.gz)$/i.test(file.name)) {
+        tgz = true;
+      } else if (path && path.includes('/') && RELEVANT.test(path)) {
+        let f = chosen.find(p => p.kind === 'folder');
+        if (!f) { f = { key: 'folder', kind: 'folder', files: [], size: 0 }; chosen.push(f); }
+        if (!f.files.some(x => x.path === path)) { f.files.push({ file, path }); f.size += file.size; }
+        recognised++;
+      }
+    }
+    if (tgz) setStatus('A .tgz file can’t be read. In Google Takeout, export again and choose .zip as the file type.', true);
+    else if (!recognised) setStatus('Those don’t look like Google Chat files. Choose the .zip file (or files) you downloaded from Google.', true);
+    else setStatus('');
+    renderChosen();
+  }
+
+  // Takeout numbers its parts -001, -002, ...: point out any gap in the numbering
+  function missingParts() {
+    const sets = new Map();
+    for (const p of chosen) {
+      const m = p.kind === 'zip' && p.name.match(/^(takeout-.+)-(\d{3})(?: \(\d+\))?\.zip$/i);
+      if (!m) continue;
+      if (!sets.has(m[1])) sets.set(m[1], new Set());
+      sets.get(m[1]).add(+m[2]);
+    }
+    const out = [];
+    for (const [prefix, nums] of sets) {
+      for (let n = 1; n < Math.max(...nums); n++) if (!nums.has(n)) out.push(`${prefix}-${String(n).padStart(3, '0')}.zip`);
+    }
+    return out;
+  }
+
+  function chosenLabel(p) {
+    if (p.kind === 'zip') return p.name;
+    const n = p.files.filter(f => /messages\.json$/i.test(f.path)).length;
+    return `Unzipped folder (${n} ${n === 1 ? 'conversation' : 'conversations'})`;
+  }
+
+  function renderChosen() {
+    $('fileList').innerHTML = chosen.map((p, i) => `
+      <li><span class="ok" aria-hidden="true">✓</span><span class="fn">${esc(chosenLabel(p))}</span><span class="fs">${fmtSize(p.size)}</span>
+      <button type="button" class="rm" data-i="${i}" aria-label="Remove ${esc(chosenLabel(p))}">✕</button></li>`).join('');
+    const gaps = missingParts();
+    $('missing').hidden = !gaps.length;
+    $('missing').textContent = gaps.length ? `You may be missing ${gaps.join(', ')}. Add ${gaps.length === 1 ? 'it' : 'them'} too, or your totals will be too low.` : '';
+    $('goBtn').disabled = !chosen.length || busy;
+    $('clearBtn').hidden = !chosen.length;
+  }
+
+  // folders dropped onto the page have to be walked entry by entry
+  async function collectFromDrop(entries) {
+    const out = [];
+    const walk = async (entry, path) => {
+      if (entry.isFile) {
+        // only open what we can use (or want to explain); skip photos and attachments
+        if (!path || /\.(zip|tgz|tar\.gz)$/i.test(entry.name) || RELEVANT.test(entry.name)) {
+          const file = await new Promise((res, rej) => entry.file(res, rej));
+          out.push({ file, path: path + entry.name });
+        }
+      } else if (entry.isDirectory) {
+        const reader = entry.createReader();
+        for (;;) {
+          const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+          if (!batch.length) break;
+          for (const child of batch) await walk(child, path + entry.name + '/');
+        }
+      }
+    };
+    for (const en of entries) await walk(en, '');
+    return out;
+  }
+
+  /* ---- building the Wrapped ---- */
+  async function buildFromChosen() {
+    if (busy || !chosen.length) return;
+    busy = true; renderChosen();
     raw = new Map(); senderNames = new Map(); senderCounts = new Map(); userInfoId = null;
     emojiDisplay.clear();
     let totalMsgs = 0;
 
     try {
-      for (let fi = 0; fi < files.length; fi++) {
-        const file = files[fi];
-        setStatus(`Scanning ${file.name}. Attachments are skipped, so this is quick even for huge exports…`);
+      // gather every part first, so a chat's name can sit in a different zip from its messages
+      const all = [];
+      for (const p of chosen) {
+        if (p.kind === 'folder') {
+          for (const f of p.files) all.push({ name: f.path, text: () => f.file.text() });
+          continue;
+        }
+        setStatus(`Opening ${p.name}. Photos and attachments are skipped…`);
         await tick();
-        const zip = await openZip(file);
-        const entries = zip.entries;
+        try { for (const e of (await openZip(p.file)).entries) all.push(e); }
+        catch (err) { throw new Error(`${p.name}: ${err && err.message ? err.message : err}`); }
+      }
 
-        // who am I?
-        if (!userInfoId) {
-          const ui_ = entries.find(e => /(^|\/)user_info\.json$/i.test(e.name));
-          if (ui_) {
-            try {
-              const j = JSON.parse(await ui_.text());
-              const u = j.user || j;
-              const id = (u.email || u.name || '').toLowerCase();
-              if (id) { userInfoId = id; if (u.name) senderNames.set(id, u.name); }
-            } catch (e) { /* ignore */ }
-          }
+      const ue = all.find(e => /(^|\/)user_info\.json$/i.test(e.name));
+      if (ue) {
+        try {
+          const j = JSON.parse(await ue.text());
+          const u = j.user || j;
+          const id = (u.email || u.name || '').toLowerCase();
+          if (id) { userInfoId = id; if (u.name) senderNames.set(id, u.name); }
+        } catch (e) { /* ignore */ }
+      }
+
+      const infos = new Map(), msgEntries = [];
+      for (const e of all) {
+        const m = e.name.match(/(?:^|\/)([^\/]+)\/(group_info|messages)\.json$/i);
+        if (!m) continue;
+        if (m[2].toLowerCase() === 'messages') msgEntries.push({ key: m[1], e });
+        else if (!infos.has(m[1])) infos.set(m[1], e);
+      }
+
+      const seen = new Set();   // stops a zip and its unzipped copy being counted twice
+      for (let i = 0; i < msgEntries.length; i++) {
+        const { key, e } = msgEntries[i];
+        setStatus(`Reading your chats… ${i + 1} of ${msgEntries.length}`);
+        await tick();
+
+        let text, data;
+        try { text = await e.text(); data = JSON.parse(text); } catch (x) { continue; }
+        const mark = `${key}|${text.length}|${text.slice(0, 200)}|${text.slice(-200)}`;
+        if (seen.has(mark)) continue;
+        seen.add(mark);
+
+        let conv = raw.get(key);
+        if (!conv) { conv = { folder: key, info: null, recs: [], senders: new Map() }; raw.set(key, conv); }
+        if (!conv.info && infos.has(key)) {
+          try { conv.info = JSON.parse(await infos.get(key).text()); } catch (x) { /* ignore */ }
         }
 
-        const msgFiles = entries.filter(e => /(^|\/)[^\/]+\/messages\.json$/i.test(e.name));
-        for (let i = 0; i < msgFiles.length; i++) {
-          const e = msgFiles[i];
-          const folder = e.name.replace(/\/messages\.json$/i, '');
-          setStatus(`Reading conversation ${i + 1} of ${msgFiles.length}${files.length > 1 ? ` (file ${fi + 1} of ${files.length})` : ''}…`);
-          await tick();
-
-          let conv = raw.get(folder);
-          if (!conv) { conv = { folder, info: null, recs: [], senders: new Map() }; raw.set(folder, conv); }
-
-          const infoEntry = zip.get(folder + '/group_info.json');
-          if (infoEntry && !conv.info) { try { conv.info = JSON.parse(await infoEntry.text()); } catch (x) {} }
-
-          let data;
-          try { data = JSON.parse(await e.text()); } catch (x) { continue; }
-          const msgs = Array.isArray(data) ? data : (data.messages || []);
-          for (const m of msgs) {
-            const ms = parseTs(m.created_date);
-            if (ms === null) continue;
-            const d = dayIndex(ms);
-            if (d < 0 || d >= N) continue;
-            const c = m.creator || {};
-            const id = (c.email || c.name || 'unknown').toLowerCase();
-            if (c.name && !senderNames.has(id)) senderNames.set(id, c.name);
-            if (!conv.senders.has(id)) conv.senders.set(id, c.name || id);
-            senderCounts.set(id, (senderCounts.get(id) || 0) + 1);
-            conv.recs.push([d, id, extractEmojis(m.text), ms]);
-            totalMsgs++;
-          }
+        for (const m of (Array.isArray(data) ? data : (data.messages || []))) {
+          const ms = parseTs(m.created_date);
+          if (ms === null) continue;
+          const d = dayIndex(ms);
+          if (d < 0 || d >= N) continue;
+          const c = m.creator || {};
+          const id = (c.email || c.name || 'unknown').toLowerCase();
+          if (c.name && !senderNames.has(id)) senderNames.set(id, c.name);
+          if (!conv.senders.has(id)) conv.senders.set(id, c.name || id);
+          senderCounts.set(id, (senderCounts.get(id) || 0) + 1);
+          conv.recs.push([d, id, extractEmojis(m.text), ms]);
+          totalMsgs++;
         }
       }
     } catch (err) {
       console.error(err);
-      setStatus('Could not read that file: ' + (err && err.message ? err.message : err), true);
+      setStatus('Could not read your files. Try downloading them from Google again. (' + (err && err.message ? err.message : err) + ')', true);
       return;
+    } finally {
+      busy = false; renderChosen();
     }
 
     if (!raw.size) {
-      setStatus('No Google Chat conversations found in that file. In Takeout, make sure Google Chat is ticked.', true);
+      setStatus('No Google Chat conversations found. Check that Google Chat was ticked in Takeout, and add every zip Google sent.', true);
       return;
     }
     if (!totalMsgs) {
@@ -647,8 +772,6 @@
     setStatus('');
     document.body.classList.add('loaded');
     $('foot').hidden = false;
-    $('dropTitle').textContent = 'Load a different export';
-    $('dropSub').textContent = `Loaded ${files.length > 1 ? files.length + ' files' : files[0].name}`;
     aggregate();
     renderAll();
     $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1230,17 +1353,42 @@
   /* ------------------------------------------------------------------ *
    *  Events
    * ------------------------------------------------------------------ */
-  $('file').addEventListener('change', e => { if (e.target.files.length) readFiles([...e.target.files]); });
-
-  const drop = $('drop');
-  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
-  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
-  drop.addEventListener('drop', e => {
-    const files = [...e.dataTransfer.files].filter(f => /\.zip$/i.test(f.name));
-    if (files.length) readFiles(files); else setStatus('Please drop a .zip file.', true);
+  const toPairs = (files, relative) => [...files].map(f => ({ file: f, path: relative ? (f.webkitRelativePath || '') : '' }));
+  $('pickZip').addEventListener('click', () => $('fileZip').click());
+  $('pickDir').addEventListener('click', () => $('fileDir').click());
+  $('fileZip').addEventListener('change', e => { addFiles(toPairs(e.target.files, false)); e.target.value = ''; });
+  $('fileDir').addEventListener('change', e => { addFiles(toPairs(e.target.files, true)); e.target.value = ''; });
+  $('goBtn').addEventListener('click', buildFromChosen);
+  $('clearBtn').addEventListener('click', () => { chosen = []; setStatus(''); renderChosen(); });
+  $('fileList').addEventListener('click', e => {
+    const b = e.target.closest('.rm');
+    if (!b || busy) return;
+    chosen.splice(+b.dataset.i, 1);
+    renderChosen();
   });
-  window.addEventListener('dragover', e => e.preventDefault());
-  window.addEventListener('drop', e => e.preventDefault());
+  $('again').addEventListener('click', () => {
+    document.body.classList.remove('loaded');
+    $('foot').hidden = true;
+    chosen = []; renderChosen();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // files can be dropped anywhere on the page
+  const drop = $('drop');
+  const picking = () => !document.body.classList.contains('loaded');
+  window.addEventListener('dragover', e => { e.preventDefault(); if (picking()) drop.classList.add('over'); });
+  window.addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('over'); });
+  window.addEventListener('drop', async e => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    if (!picking()) return;
+    // both lists must be read before the first await, or the browser empties them
+    const plain = [...e.dataTransfer.files];
+    const entries = [...(e.dataTransfer.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+    let pairs = null;
+    if (entries.length) { try { pairs = await collectFromDrop(entries); } catch (x) { /* fall back to the plain file list */ } }
+    addFiles(pairs || toPairs(plain, false));
+  });
 
   $('meSel').addEventListener('change', e => { me = e.target.value; aggregate(); renderAll(); });
 
